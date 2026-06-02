@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+pydantic-settings
+alembic
+redis
+python-jose[cryptography]
+passlib[argon2,bcrypt]
+python-multipart
+python-dotenv
+email-validator
+psycopg2-binary>=2.9.11
+python-slugify>=8.0.4
+pyjwt[crypto]>=2.12.1
+bcrypt==4.0.1
+asyncpg>=0.31.0

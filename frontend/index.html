@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Tenax — internal company portal for booking resources and ordering food." />
+  <title>Tenax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+
+<body>
+
+  <!-- Auth screen (shown when logged out) -->
+  <div id="auth-screen" class="auth-screen hidden">
+
+    <!-- Portal Selection Screen -->
+    <div id="auth-portal-select" class="auth-portal-select">
+      <div class="select-header">
+        <div class="auth-brand select-brand">
+          <span class="brand-mark main-brand-mark">T</span>
+          <span class="brand-name select-brand-name">Tenax</span>
+        </div>
+        <p class="select-subtitle">Welcome to the workplace hub. Please select your portal type to continue.</p>
+      </div>
+
+      <div class="portal-cards">
+        <!-- Superuser Portal Option -->
+        <button id="btn-select-superuser" class="portal-card superuser-portal-card"
+          aria-label="Go to Platform Admin Portal">
+          <div class="portal-icon superuser-icon" style="background-color: var(--status-confirmed); color: white;">S
+          </div>
+          <h2 class="portal-title">Platform Admin</h2>
+          <span class="portal-action-link">Superuser Access →</span>
+        </button>
+
+        <!-- Company Portal Option -->
+        <button id="btn-select-company" class="portal-card company-portal-card" aria-label="Go to Company Portal">
+          <div class="portal-icon company-icon">C</div>
+          <h2 class="portal-title">Company Portal</h2>
+          <span class="portal-action-link">Enterprise Administration →</span>
+        </button>
+
+        <!-- Employee Portal Option -->
+        <button id="btn-select-employee" class="portal-card employee-portal-card" aria-label="Go to Employee Portal">
+          <div class="portal-icon employee-icon">E</div>
+          <h2 class="portal-title">Employee Portal</h2>
+          <span class="portal-action-link">Employee Access →</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Superuser Login Card -->
+    <div id="auth-superuser-card" class="auth-card superuser-card hidden">
+      <button class="btn-back-to-select btn-ghost">← Back to Portal Select</button>
+
+      <div class="auth-brand" style="margin-top: 20px;">
+        <span class="brand-mark font-company" style="background: var(--status-confirmed);">S</span>
+        <span class="brand-name">Platform Admin</span>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-superuser-login" class="auth-tab active" role="tab" aria-selected="true"
+          aria-controls="panel-superuser-login">Sign In</button>
+      </div>
+
+      <div id="panel-superuser-login" class="auth-panel" role="tabpanel">
+        <form id="form-superuser-login" novalidate>
+          <div class="field-group">
+            <label for="superuser-login-email">Superuser Email</label>
+            <input id="superuser-login-email" type="email" placeholder="admin@tenax.com" autocomplete="email"
+              required />
+          </div>
+          <div class="field-group">
+            <label for="superuser-login-password">Password</label>
+            <input id="superuser-login-password" type="password" placeholder="Your password"
+              autocomplete="current-password" required />
+          </div>
+          <div id="superuser-login-error" class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn-primary btn-full font-company-btn" id="btn-superuser-login-submit"
+            style="background: var(--status-confirmed);">Sign In as
+            Superuser</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Company Login/Registration Card -->
+    <div id="auth-company-card" class="auth-card company-card hidden">
+      <button class="btn-back-to-select btn-ghost">← Back to Portal Select</button>
+
+      <div class="auth-brand" style="margin-top: 20px;">
+        <span class="brand-mark font-company">C</span>
+        <span class="brand-name">Company Portal</span>
+      </div>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-company-login" class="auth-tab active" role="tab" aria-selected="true"
+          aria-controls="panel-company-login">Sign In</button>
+        <button id="tab-company-register" class="auth-tab" role="tab" aria-selected="false"
+          aria-controls="panel-company-register">Register</button>
+      </div>
+
+      <!-- Login panel -->
+      <div id="panel-company-login" class="auth-panel" role="tabpanel">
+        <h3 class="auth-heading"
+          style="text-align: center; margin-bottom: 24px; font-size: 20px; font-weight: 700; color: #111;">Sign in to
+          your workspace</h3>
+        <form id="form-company-login" novalidate>
+          <div class="field-group floating-group">
+            <input id="company-login-email" type="email" placeholder=" " autocomplete="email" required />
+            <label for="company-login-email">Email address</label>
+          </div>
+          <div class="field-group floating-group">
+            <input id="company-login-password" type="password" placeholder=" " autocomplete="current-password"
+              required />
+            <label for="company-login-password">Password</label>
+          </div>
+          <div id="company-login-error" class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn-primary btn-full btn-purple" id="btn-company-login-submit">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Register panel (Multi-step) -->
+      <div id="panel-company-register" class="auth-panel hidden" role="tabpanel">
+
+        <!-- Step 1: Account -->
+        <div id="reg-step-1">
+          <h3 class="auth-heading"
+            style="text-align: center; margin-bottom: 24px; font-size: 20px; font-weight: 700; color: #111;">Create your
+            account</h3>
+          <div class="field-group floating-group">
+            <input id="company-reg-email" type="email" placeholder=" " autocomplete="email" required />
+            <label for="company-reg-email">Email address</label>
+          </div>
+          <div class="field-group floating-group">
+            <input id="company-reg-password" type="password" placeholder=" " autocomplete="new-password" required
+              minlength="8" />
+            <label for="company-reg-password">Password (Min. 8 characters)</label>
+          </div>
+          <div id="company-register-error-1" class="form-error" role="alert" aria-live="polite"></div>
+          <button type="button" class="btn-primary btn-full btn-purple" id="btn-next-step">Continue</button>
+        </div>
+
+        <!-- Step 2: Workspace -->
+        <div id="reg-step-2" class="hidden">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 24px;">
+            <button type="button" class="btn-ghost" id="btn-prev-step"
+              style="border: none; padding: 4px; color: #5d33ff; background: none;">← Back</button>
+            <h3 class="auth-heading" style="font-size: 20px; font-weight: 700; color: #111; margin: 0;">Create your
+              workspace</h3>
+          </div>
+          <p style="font-size: 13px; color: #666; margin-top: -16px; margin-bottom: 24px;">First, enter the name of your
+            workspace.</p>
+
+          <div class="field-group floating-group">
+            <input id="company-reg-name" type="text" placeholder=" " required />
+            <label for="company-reg-name">Workspace name</label>
+          </div>
+
+          <div class="field-group">
+            <label for="company-reg-type"
+              style="font-size: 12px; font-weight: 600; color: #555; margin-bottom: 4px; display: block;">Account
+              Type</label>
+            <select id="company-reg-type" class="field-input" required
+              style="background: #fff; color: #111; border: 1px solid #d1d5db; height: 44px;">
+              <option value="COMPANY" selected>Corporate Company</option>
+              <option value="RESTAURANT">Restaurant Partner</option>
+            </select>
+          </div>
+          <div id="company-register-error-2" class="form-error" role="alert" aria-live="polite"></div>
+
+          <form id="form-company-register" novalidate style="margin-top: 24px;">
+            <button type="submit" class="btn-primary btn-full btn-purple" id="btn-company-register-submit">Create a new
+              workspace</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Login Card -->
+    <div id="auth-employee-card" class="auth-card employee-card hidden">
+      <button class="btn-back-to-select btn-ghost">← Back to Portal Select</button>
+
+      <div class="auth-brand" style="margin-top: 20px;">
+        <span class="brand-mark font-employee">E</span>
+        <span class="brand-name">Employee Portal</span>
+      </div>
+
+      <!-- Tab switcher (Sign In only) -->
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-employee-login" class="auth-tab active" role="tab" aria-selected="true"
+          aria-controls="panel-employee-login">Sign In</button>
+      </div>
+
+      <!-- Login panel -->
+      <div id="panel-employee-login" class="auth-panel" role="tabpanel">
+        <form id="form-employee-login" novalidate>
+          <div class="field-group">
+            <label for="employee-login-email">Employee Email</label>
+            <input id="employee-login-email" type="email" placeholder="you@company.com" autocomplete="email" required />
+          </div>
+          <div class="field-group">
+            <label for="employee-login-password">Password</label>
+            <input id="employee-login-password" type="password" placeholder="Your password"
+              autocomplete="current-password" required />
+          </div>
+          <div id="employee-login-error" class="form-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn-primary btn-full font-employee-btn" id="btn-employee-login-submit">Sign In as
+            Employee</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main app shell (shown when logged in) -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- Sidebar navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">T</span>
+        <span class="brand-name">Tenax</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="nav-item active" id="nav-resources" data-view="resources">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Resources</span>
+        </button>
+
+        <button class="nav-item" id="nav-bookings" data-view="bookings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>My Bookings</span>
+        </button>
+
+        <button class="nav-item" id="nav-menu" data-view="menu">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <path d="M18 8h1a4 4 0 010 8h-1" />
+            <path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" />
+            <line x1="6" y1="1" x2="6" y2="4" />
+            <line x1="10" y1="1" x2="10" y2="4" />
+            <line x1="14" y1="1" x2="14" y2="4" />
+          </svg>
+          <span>Order Food</span>
+        </button>
+
+        <!-- Company Admin Specific navigation -->
+        <button class="nav-item hidden" id="nav-employees" data-view="employees">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87" />
+            <path d="M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          <span>Manage Employees</span>
+        </button>
+
+        <button class="nav-item hidden" id="nav-roles" data-view="roles">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>Manage Roles</span>
+        </button>
+
+        <!-- Restaurant Admin Specific navigation -->
+        <button class="nav-item hidden" id="nav-manage-menu" data-view="manage-menu">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+          </svg>
+          <span>Manage Menu</span>
+        </button>
+
+        <!-- Restaurant Sidebar Menu Summary (shown for restaurants only) -->
+        <button class="nav-item hidden" id="nav-current-menu" data-view="current-menu">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <path d="M8 14h.01 M12 14h.01 M16 14h.01 M8 18h.01 M12 18h.01 M16 18h.01" />
+          </svg>
+          <span>Current Menu Items</span>
+        </button>
+
+        <!-- Superuser Specific navigation -->
+        <button class="nav-item hidden" id="nav-su-applications" data-view="applications">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          <span>Pending Applications</span>
+        </button>
+
+        <button class="nav-item hidden" id="nav-su-tenants" data-view="tenants">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>Active Tenants</span>
+        </button>
+
+        <button class="nav-item hidden" id="nav-su-resources" data-view="superuser-resources">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M9 3v18M15 3v18" />
+          </svg>
+          <span>Manage Resources</span>
+        </button>
+
+      </nav>
+
+      <button id="btn-logout" class="btn-logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Sign Out</span>
+      </button>
+    </aside>
+
+    <!-- Main content area -->
+    <main id="view" class="view" aria-live="polite"></main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js?v=11"></script>
+</body>
+
+</html>
