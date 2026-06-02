@@ -1,7 +1,7 @@
 # Tenax - FastAPI Tenant Management System
 
 Tenax is a modern, high-performance, asynchronous FastAPI backend application designed to provide multi-tenant management capabilities. The system supports superuser administration, company-level tenant portals, employee management, custom role-based access control (RBAC), resource booking, and food ordering functionalities.
-
+![alt text](image.png)
 ## Quick Start
 
 ### 1. Clone the Repository
@@ -139,7 +139,7 @@ Provides tenant administrators the ability to manage their workforce.
 Handles restaurant discovery, menu management, and order processing.
 *   `GET /food/restaurants`: List available restaurants/food providers.
 *   `GET /food/menu`: Retrieve the public menu items.
-*   `POST /food/orders`: Submit a new food order.
+*   `POST /food/orders`: Submit a new food order
 *   `POST /food/menu`: Add a new item to the menu (Restaurant Admin only).
 *   `PUT /food/menu/{item_id}`: Update an existing menu item.
 *   `DELETE /food/menu/{item_id}`: Remove an item from the menu.
