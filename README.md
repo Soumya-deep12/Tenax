@@ -1,7 +1,6 @@
 # Tenax - FastAPI Tenant Management System
 
 Tenax is a modern, high-performance, asynchronous FastAPI backend application designed to provide multi-tenant management capabilities. The system supports superuser administration, company-level tenant portals, employee management, custom role-based access control (RBAC), resource booking, and food ordering functionalities.
-![alt text](image.png)
 ## Quick Start
 
 ### 1. Clone the Repository
@@ -75,6 +74,7 @@ To understand the system deeply from the perspective of its users, here is how t
 
 ### 1. Superuser Workflow
 **Role Overview**: The Platform Administrator has global oversight over all tenants, system configuration, and global resources.
+
 **Permissions & Scope**: Implicit absolute permissions. Bypasses granular string-based checks. Can access `/superuser/*` endpoints to manage registrations, global resources, and delete tenants. Access is strictly enforced by the `get_current_superuser` dependency which requires `is_superuser == True`.
 **Request Life Cycle (Example: Approving a Tenant)**:
 1. **Client Action**: The superuser logs in and clicks "Approve" on a pending company registration. The frontend sends a `POST /superuser/applications/{company_id}/approve` request with their JWT in the `Authorization` header.
@@ -85,6 +85,7 @@ To understand the system deeply from the perspective of its users, here is how t
 
 ### 2. Tenant Workflow (Company Admins & Restaurant Owners)
 **Role Overview**: The primary customers of the platform. A corporate company managing its employees, or a restaurant managing its food menu.
+
 **Permissions & Scope**: Implicit tenant-level administrative scope. Can manage employees, assign roles (`/employees/*`), and create custom roles (`/roles/*`), or if it's a restaurant, manage the menu (`/food/menu`). Data access is strictly isolated: backend dependencies (`get_current_company`) implicitly append `where company_id = {admin_company_id}` to all queries, preventing access to other tenants' data.
 **Request Life Cycle (Example: Assigning a Role to an Employee)**:
 1. **Client Action**: A Company Admin selects an employee and assigns them a newly created "Manager" role. The frontend dispatches a `PATCH /employees/{employee_id}` request containing the `role_id` JSON payload.
@@ -95,6 +96,7 @@ To understand the system deeply from the perspective of its users, here is how t
 
 ### 3. Employee Workflow
 **Role Overview**: The end-user belonging to a specific tenant company. They use the platform to book global resources (like meeting rooms) and order food.
+
 **Permissions & Scope**: Governed by granular, string-based permissions assigned via Custom Roles by their company admin. The application uses a `require_permission("permission_string")` dependency which reads the permissions dynamically assigned to the employee's `role_id`.
 Current required permissions include:
 - `book_meeting_room`: Required to fetch availability and book global resources.
