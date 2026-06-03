@@ -77,8 +77,8 @@ To understand the system deeply from the perspective of its users, here is how t
 
 **Permissions & Scope**: Implicit absolute permissions. Bypasses granular string-based checks. Can access `/superuser/*` endpoints to manage registrations, global resources, and delete tenants. Access is strictly enforced by the `get_current_superuser` dependency which requires `is_superuser == True`.
 **Request Life Cycle (Example: Approving a Tenant)**:
-1. **Client Action**: The superuser logs in and clicks "Approve" on a pending company registration. The frontend sends a `POST /superuser/applications/{company_id}/approve` request with their JWT in the `Authorization` header.
-2. **Backend Authentication & Authorization**: FastAPI intercepts the request. The `get_current_superuser` dependency runs. It parses the JWT, queries the database for the user ID, and strictly verifies `user.is_superuser == True`. If this check fails, the request aborts instantly with a `403 Forbidden`.
+1. **Client Action**: The superuser logs in and clicks "Approve" on a pending company registration. The frontend sends a `POST /superuser/applications/{tenant_id}/approve` request with their JWT in the `Authorization` header.
+2. **Backend Authentication & Authorization**: FastAPI intercepts the request. The `get_current_superuser` dependency runs. It parses the JWT to ensure it is a valid superuser token, queries the database for the superuser ID, and returns the superuser record. If this check fails, the request aborts instantly with a `401 Unauthorized`.
 3. **Database Interaction**: The router function opens an async SQLAlchemy transaction. It queries the `Company` table for the target tenant. It updates the `approval_status` column from `PENDING` to `APPROVED`. It then commits the transaction to the PostgreSQL database.
 4. **Data Serialization**: The updated `Company` database object is passed through the Pydantic `CompanyResponse` schema. This step automatically filters out any sensitive backend data (like hashed passwords) and formats the output.
 5. **Response Delivery**: A `200 OK` JSON response is dispatched. The frontend receives it, displays a success toast notification, and dynamically updates the DOM to remove the company from the "Pending" list without requiring a full page reload.
@@ -88,9 +88,9 @@ To understand the system deeply from the perspective of its users, here is how t
 
 **Permissions & Scope**: Implicit tenant-level administrative scope. Can manage employees, assign roles (`/employees/*`), and create custom roles (`/roles/*`), or if it's a restaurant, manage the menu (`/food/menu`). Data access is strictly isolated: backend dependencies (`get_current_company`) implicitly append `where company_id = {admin_company_id}` to all queries, preventing access to other tenants' data.
 **Request Life Cycle (Example: Assigning a Role to an Employee)**:
-1. **Client Action**: A Company Admin selects an employee and assigns them a newly created "Manager" role. The frontend dispatches a `PATCH /employees/{employee_id}` request containing the `role_id` JSON payload.
-2. **Backend Authentication & Authorization**: The `get_current_tech_company` dependency intercepts the request. It decodes the JWT, finds the corresponding user, and verifies they belong to a company (`user.company_id` is not null) and possess administrator privileges (`user.is_company_admin == True`).
-3. **Validation & Execution**: The backend executes crucial tenant isolation checks. It validates that both the requested `employee_id` and `role_id` belong to the *exact same* `company_id` as the administrator making the request. This ensures strict multi-tenant data isolation. It then updates the employee's `role_id` foreign key and calls `await db.commit()`.
+1. **Client Action**: A Company Admin selects an employee and assigns them a newly created "Manager" role. The frontend dispatches a `PATCH /employees/{user_id}/role` request containing the `role_id` JSON payload.
+2. **Backend Authentication & Authorization**: The `get_current_tech_company` dependency intercepts the request. It validates the JWT as a company token, queries the `Company` table, and ensures it is an active tech company (`tenant_type == 'COMPANY'`). The company account acts as the administrator.
+3. **Validation & Execution**: The backend executes crucial tenant isolation checks. It validates that both the requested user and role belong to the *exact same* `company_id` as the authenticated company. This ensures strict multi-tenant data isolation. It then updates the user's `role_id` foreign key and calls `await db.commit()`.
 4. **Data Serialization**: The updated employee record is serialized, including eagerly loaded nested relationship data (like the role's name and permissions), via Pydantic schemas.
 5. **Response Delivery**: The updated employee JSON is returned. The frontend parses the new data and updates the administrative dashboard to reflect the new role assignment immediately.
 
@@ -110,9 +110,9 @@ Current required permissions include:
    - If stock is sufficient, it deducts the stock locally in memory, creates new `FoodOrder` and `FoodOrderItem` records linking the user to the restaurant, and attempts to commit the transaction.
   
 4. **Error Handling & Response**:
-   - If a race condition occurs, SQLAlchemy throws a `StaleDataError`. The FastAPI backend catches this specific exception and transforms it into a `409 Conflict` HTTP response.
-   - If successful, the database transaction finalizes, locking in the order and the safely deducted stock. The new order is serialized.
-5. **Client Rendering**: The frontend handles the response asynchronously. On success, it redirects the employee to their "My Bookings & Orders" view. On a `409 Conflict`, it intercepts the error, alerts the user that the stock changed while they were ordering, and dynamically refreshes the menu view to display the newest inventory.
+   - If a requested item is unavailable or there is insufficient stock, the backend throws a `400 Bad Request` HTTP response.
+   - If successful, the database transaction finalizes, saving the order and the deducted stock. The new order is serialized.
+5. **Client Rendering**: The frontend handles the response asynchronously. On success, it displays a success toast notification and re-renders the menu view. On error, it intercepts the error and displays it via a toast notification.
 
 ## API Documentation (Routes and Endpoints)
 
@@ -124,7 +124,8 @@ Handles user registration, login, and token generation.
 *   `POST /auth/superuser/login`: Authenticate as a platform administrator.
 *   `POST /auth/company/register`: Register a new tenant company.
 *   `POST /auth/company/login`: Authenticate as a company administrator.
-*   `POST /auth/employee/login`: Authenticate as an employee within a specific company.
+*   `POST /auth/user/register`: Register a new user (employee) under a company.
+*   `POST /auth/user/login`: Authenticate as a user (employee) within a specific company.
 
 ### 2. Bookings (`/bookings`)
 Allows users to reserve physical resources.

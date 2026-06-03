@@ -28,6 +28,7 @@ class Role(Base):
     """
     Represents a group of permissions that can be assigned to a User within a Company.
     """
+    
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     
