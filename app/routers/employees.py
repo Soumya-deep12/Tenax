@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from typing import List, Any
+from typing import List, Any, Optional
 from pydantic import BaseModel
 
 from app.db.session import get_db
@@ -19,13 +19,19 @@ router = APIRouter(prefix="/employees", tags=["Employees"])
     summary="Get all employees for the current company",
 )
 async def get_employees(
+    cursor: Optional[str] = Query(None, description="The ID of the last item from the previous page"),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_company: Company = Depends(get_current_tech_company),
 ) -> Any:
     """
     Returns a list of employees (Users) scoped to the authenticated company.
     """
-    result = await db.execute(select(User).where(User.company_id == current_company.id))
+    query = select(User).where(User.company_id == current_company.id).order_by(User.id)
+    if cursor:
+        query = query.where(User.id > cursor)
+        
+    result = await db.execute(query.limit(limit))
     users = result.scalars().all()
     
     # Map to response with role name (which is eager loaded)

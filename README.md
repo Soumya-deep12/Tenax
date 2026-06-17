@@ -105,7 +105,7 @@ Current required permissions include:
 1. **Client Action**: An employee selects a food item, specifies a quantity, and clicks "Order". The frontend sends a `POST /food/orders` request containing a payload of `{ items: [{food_item_id, quantity}] }`.
 2. **Backend Authentication**: The `get_current_active_user` dependency runs, validating the JWT to ensure the employee's account hasn't been deactivated by their company admin.
 3. **Business Logic & Concurrency Control**:
-   - The router queries the database for the requested `FoodItem`.
+   - The router queries the database for the requested `FoodItem` using pessimistic locking (`with_for_update()`) to prevent race conditions and overselling.
    - It executes business logic to ensure `FoodItem.stock >= requested_quantity`.
    - If stock is sufficient, it deducts the stock locally in memory, creates new `FoodOrder` and `FoodOrderItem` records linking the user to the restaurant, and attempts to commit the transaction.
   

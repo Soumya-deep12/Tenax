@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from typing import List
+from typing import List, Optional
 
 from app.db.session import get_db
 from app.api.deps import get_current_user, require_permission, get_current_restaurant
@@ -27,13 +27,21 @@ async def get_restaurants(db: AsyncSession = Depends(get_db)):
     return result.scalars().all()
 
 @router.get("/menu", response_model=List[FoodItemResponse])
-async def get_menu(db: AsyncSession = Depends(get_db)):
+async def get_menu(
+    cursor: Optional[str] = Query(None, description="The ID of the last item from the previous page"),
+    limit: int = Query(100, ge=1, le=100),
+    db: AsyncSession = Depends(get_db)
+):
     """
     Get the available menu. This endpoint might not even need `get_current_user` 
     if the menu is public for the company.
     """
 
-    result = await db.execute(select(FoodItem).where(FoodItem.is_available == True))
+    query = select(FoodItem).where(FoodItem.is_available == True).order_by(FoodItem.id)
+    if cursor:
+        query = query.where(FoodItem.id > cursor)
+        
+    result = await db.execute(query.limit(limit))
     return result.scalars().all()
 
 @router.post("/orders", response_model=FoodOrderResponse, status_code=status.HTTP_201_CREATED)
@@ -59,8 +67,8 @@ async def place_order(
     
     # 2. Process each line item requested in the JSON array
     for item_in in order_in.items:
-        # Fetch the item from the DB to verify it exists and get its current price
-        result = await db.execute(select(FoodItem).where(FoodItem.id == item_in.food_item_id))
+        # Fetch the item from the DB to verify it exists and get its current price. Using pessimistic lock.
+        result = await db.execute(select(FoodItem).where(FoodItem.id == item_in.food_item_id).with_for_update())
         food_item = result.scalar_one_or_none()
         
         if not food_item or not food_item.is_available:

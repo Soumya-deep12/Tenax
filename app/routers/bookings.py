@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import and_
-from typing import List
+from typing import List, Optional
 from datetime import datetime, timezone
 from app.db.session import get_db
 from app.api.deps import get_current_user, require_permission
@@ -21,14 +21,6 @@ async def create_booking(
 ):
     """
     Book a resource for a time window.
-
-    SECURITY: user_id is pulled from the auth token, not the request body.
-
-    OVERLAP CHECK: Rejects the booking if the requested window overlaps any
-    existing CONFIRMED booking for the same resource.
-
-    Overlap condition (A = existing, B = new):
-        A.start < B.end  AND  A.end > B.start
     """
     
     if booking_in.start_time < datetime.now(timezone.utc):
@@ -37,8 +29,8 @@ async def create_booking(
             detail="Cannot book a time slot in the past."
         )
 
-    # Fetch resource to check type
-    res_result = await db.execute(select(Resource).where(Resource.id == booking_in.resource_id))
+    # Fetch resource to check type and lock it to prevent concurrent overlapping bookings
+    res_result = await db.execute(select(Resource).where(Resource.id == booking_in.resource_id).with_for_update())
     resource = res_result.scalar_one_or_none()
     if not resource:
         raise HTTPException(status_code=404, detail="Resource not found.")
@@ -86,20 +78,25 @@ async def create_booking(
 
 @router.get("/my-bookings", response_model=List[BookingResponse])
 async def get_my_bookings(
+    cursor: Optional[str] = Query(None, description="The ID of the last item from the previous page"),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_permission("book_meeting_room"))
 ):
     """
     Get all bookings for the currently logged-in user.
     """
-    result = await db.execute(
-        select(Booking).where(
-            and_(
-                Booking.user_id == current_user.id,
-                Booking.end_time >= datetime.now(timezone.utc)
-            )
+    query = select(Booking).where(
+        and_(
+            Booking.user_id == current_user.id,
+            Booking.end_time >= datetime.now(timezone.utc)
         )
-    )
+    ).order_by(Booking.id)
+    
+    if cursor:
+        query = query.where(Booking.id > cursor)
+        
+    result = await db.execute(query.limit(limit))
     return result.scalars().all()
 
 

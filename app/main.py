@@ -5,9 +5,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import os
 from app.routers import resources, bookings, food, auth, roles, employees, superuser
+from app.db.redis import init_redis, close_redis
+from app.middleware.rate_limit import RateLimitMiddleware
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await init_redis()
     yield
+    await close_redis()
 
 
 # Create the main FastAPI application
@@ -21,11 +26,14 @@ app = FastAPI(
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # in prod, restrict this to frontend domains
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Rate Limiting Middleware for Auth
+app.add_middleware(RateLimitMiddleware, max_requests=5, window_seconds=60)
 
 # Include routers
 app.include_router(auth.router)
